@@ -1,0 +1,27 @@
+name: Update thresholds
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/update_thresholds.py
+        env:
+          WG_APPLICATION_ID: ${{ secrets.WG_APPLICATION_ID }}
+      - name: Commit
+        run: |
+          git add thresholds_*.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update thresholds"
+          git pull --rebase
+          git push
